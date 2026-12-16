@@ -1,6 +1,10 @@
 const Stripe = require('stripe');
 const { Resend } = require('resend');
 
+// Copy on sale notices so buyer emails are visible when a support alert comes in.
+// Same env var the voice-agent alert uses; unset means no cc.
+const SALE_CC = process.env.BOOKING_CC_EMAIL ? [process.env.BOOKING_CC_EMAIL] : undefined;
+
 // Stripe requires the raw body for signature verification
 module.exports.config = { api: { bodyParser: false } };
 
@@ -310,6 +314,7 @@ module.exports = async function handler(req, res) {
       await resend.emails.send({
         from: 'Never Broken Shop <neverbroken@joeprofitneverbroken.com>',
         to: ['jprofit23@gmail.com'],
+        cc: SALE_CC,
         subject: `New Digital Sale - ${label} · $${amount}`,
         text: [
           `NEW DIGITAL SALE - Never Broken`,
@@ -362,6 +367,7 @@ module.exports = async function handler(req, res) {
         await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: 'Never Broken Shop <neverbroken@joeprofitneverbroken.com>',
           to: ['jprofit23@gmail.com'],
+        cc: SALE_CC,
           subject: `ACTION REQUIRED: Missing shipping address - ${qtyLabel} order $${amount}`,
           text: [
             `A book order came in WITHOUT a shipping address.`,
@@ -407,6 +413,7 @@ module.exports = async function handler(req, res) {
       await resend.emails.send({
         from: 'Never Broken Shop <neverbroken@joeprofitneverbroken.com>',
         to: ['jprofit23@gmail.com'],
+        cc: SALE_CC,
         subject: `New Book Order - ${qtyLabel} · $${amount}`,
         text: [
           `NEW ORDER - Never Broken`,
